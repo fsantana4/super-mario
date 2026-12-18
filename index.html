@@ -1,19 +1,35 @@
 <!DOCTYPE html>
-<html lang="pt-br">
+<html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="styles.css">
-    <title>Mario Jump</title>
+    <title>Salto Celeste</title>
+    <script src="script.js" defer></script>
 </head>
 <body>
-
-    <div class="game-board">
-        <img src="/images/clouds.png" class="cloud" alt="">
-        <img src="/images/pipe.png" class="pipe" alt="imagem-pipe">
-        <img src="/images/mario.gif" class="mario" alt="gif-mario">
-    </div>
-    
+    <main class="game-board" data-state="ready" data-phase="day">
+        <div class="sky" aria-hidden="true">
+            <div class="sky-layer dusk"></div>
+            <div class="sky-layer night"></div>
+            <div class="sky-layer dawn"></div>
+            <div class="stars"></div>
+            <div class="sun"></div>
+            <div class="moon"></div>
+            <div class="cloud"><span></span><span></span><span></span></div>
+            <div class="hills"></div>
+        </div>
+        <header class="hud">
+            <div class="stats"><div><span>Pontos</span><strong id="score">0</strong></div><div><span>Recorde</span><strong id="best">0</strong></div></div>
+            <span class="phase" id="phase">Dia</span>
+            <button id="sound" type="button" aria-pressed="true">Som ligado</button>
+        </header>
+        <div class="obstacle" aria-hidden="true"></div>
+        <div class="player" aria-hidden="true"><div class="robot"><i></i><b></b><span></span></div></div>
+        <div class="message" id="message">
+            <h1 id="message-title">Salto Celeste</h1>
+            <p id="message-text">Pressione uma tecla ou toque no cenário para jogar.</p>
+        </div>
+    </main>
 </body>
-<script src="/script.js"></script>
 </html>

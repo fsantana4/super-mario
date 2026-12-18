@@ -1,81 +1,71 @@
-*{
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-}
-
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: system-ui, sans-serif; background: #17253c; }
 .game-board {
-    background: linear-gradient(#87ceeb, #e0f6ff);
-    width: 100%;
-    height: 500px;
-    border-bottom: 15px solid #439a43;
-    margin: 0 auto;
-    position: relative;
-    overflow: hidden;
+    width: 100%; height: 500px; border-bottom: 15px solid #30776a;
+    margin: 0 auto; position: relative; overflow: hidden; isolation: isolate;
+    background: #87ceeb; touch-action: manipulation; user-select: none;
 }
-
-.pipe {
-    position: absolute;
-    bottom: 0;
-    width: 80px;
-    animation: pipe-animation 1.5s infinite linear;
+.sky, .sky-layer, .stars, .hills { position: absolute; inset: 0; pointer-events: none; }
+.sky { z-index: -1; background: linear-gradient(#70c7eb, #e0f6ff); }
+.sky-layer { opacity: 0; transition: opacity 2.5s ease; }
+.dusk { background: linear-gradient(#5d5193, #e58c91 57%, #ffe1a1); }
+.night { background: linear-gradient(#10152f, #353b68 65%, #647c91); }
+.dawn { background: linear-gradient(#6f85bd, #ffc6a8 65%, #ffeed4); }
+[data-phase="dusk"] .dusk, [data-phase="night"] .night, [data-phase="dawn"] .dawn { opacity: 1; }
+.sun, .moon {
+    position: absolute; width: 76px; height: 76px; border-radius: 50%;
+    top: 23%; right: 17%; transition: transform 2.5s, opacity 2.5s, background-color 2.5s;
 }
-
-.mario {
-    position: absolute;
-    bottom: 0px;
-    width: 150px;
+.sun { background: #fff1a0; box-shadow: 0 0 46px #fff2a9a3; }
+.moon { background: #d4efff; box-shadow: 0 0 35px #d4efff45; opacity: 0; transform: translateY(80px); }
+.moon::after { content: ""; position: absolute; width: 26px; height: 26px; border-radius: 50%; background: #afcce2; top: 16px; left: 10px; box-shadow: 27px 23px 0 -5px #afcce2; }
+[data-phase="dusk"] .sun { transform: translateY(105px); background: #ffb66d; }
+[data-phase="night"] .sun { opacity: 0; transform: translateY(180px); }
+[data-phase="night"] .moon { opacity: 1; transform: translateY(0); }
+[data-phase="dawn"] .sun { transform: translateY(80px); background: #ffe4a9; }
+.stars { opacity: 0; transition: opacity 2.5s; background-image: radial-gradient(circle at 10% 19%, #fff 1px, transparent 2px), radial-gradient(circle at 29% 31%, #fff 1.5px, transparent 2.5px), radial-gradient(circle at 47% 15%, #fff 1px, transparent 2px), radial-gradient(circle at 67% 37%, #fff 1px, transparent 2px), radial-gradient(circle at 88% 18%, #fff 1px, transparent 2px); background-size: 420px 220px; height: 65%; }
+[data-phase="night"] .stars { opacity: .85; }
+.hills { top: auto; height: 32%; background: #4a9d87; opacity: .55; clip-path: polygon(0 82%, 12% 28%, 22% 67%, 38% 10%, 54% 72%, 67% 36%, 82% 78%, 95% 20%, 100% 50%, 100% 100%, 0 100%); }
+[data-phase="night"] .hills { background: #173a51; }
+.cloud { width: 550px; position: absolute; height: 110px; right: -550px; margin-top: 105px; animation: cloud-animation 20s infinite linear; opacity: .65; }
+.cloud span { position: absolute; display: block; background: #f8fbff; width: 125px; height: 25px; border-radius: 24px; top: 34px; left: 12%; }
+.cloud span::before { content: ""; position: absolute; bottom: 3px; left: 28px; border-radius: 50%; width: 47px; height: 47px; background: inherit; }
+.cloud span:nth-child(2) { left: 50%; top: 10px; width: 90px; transform: scale(.85); }
+.cloud span:nth-child(3) { left: 73%; top: 73px; transform: scale(.65); }
+[data-phase="night"] .cloud { opacity: .18; }
+.obstacle {
+    position: absolute; bottom: 0; right: -80px; width: 80px; height: 80px;
+    background: #44527e; clip-path: polygon(0 100%, 12% 51%, 32% 22%, 51% 46%, 72% 0, 100% 100%);
 }
-
-.cloud {
-    width: 550px;
-    position: absolute;
-    animation: cloud-animation 20s infinite linear;
-    margin-top: 10px;
-}
-
-.jump {
-    animation: jump 500ms ease-out;
-}
-
-@keyframes pipe-animation {
-   from {
-    right: -80px;
-   }
-
-   to {
-    right: 100%;
-   }
-}
-
-@keyframes jump {
-    0% {
-        bottom: 0;
-    }
-
-    40% {
-        bottom: 180px;
-    }
-
-    50% {
-        bottom: 180px;
-    }
-
-    60% {
-        bottom: 180px;
-    }
-
-    100% {
-        bottom: 0;
-    }
-}
-
-@keyframes cloud-animation {
-    from {
-        right: -550px;
-    }
-
-    to {
-        right: 100%;
-    }
-}
+.obstacle::after { content: ""; position: absolute; inset: 0; background: #9aa7eb; clip-path: polygon(12% 51%, 32% 22%, 40% 100%, 22% 100%, 51% 46%, 72% 0, 79% 100%, 59% 100%); }
+[data-state="running"] .obstacle { animation: obstacle-animation 1.5s infinite linear; }
+.player { position: absolute; bottom: 0; left: 0; width: 150px; height: 90px; }
+.robot { position: absolute; left: 45px; bottom: 0; width: 62px; height: 72px; }
+.robot::before { content: ""; position: absolute; left: 9px; top: 28px; width: 44px; height: 30px; background: #ecb965; border: 5px solid #243b55; }
+.robot::after { content: ""; position: absolute; top: 0; left: 0; width: 58px; height: 37px; border: 5px solid #243b55; background: #70dfd6; box-shadow: 5px 5px 0 #243b55; }
+.robot i { position: absolute; z-index: 1; top: 13px; left: 13px; width: 7px; height: 10px; background: #183952; box-shadow: 25px 0 #183952; }
+.robot b, .robot span { position: absolute; bottom: 0; width: 22px; height: 15px; background: #243b55; animation: stride .26s steps(1) infinite; }
+.robot b { left: 5px; } .robot span { right: 5px; animation-delay: -.13s; }
+[data-state="ready"] .robot b, [data-state="ready"] .robot span, [data-state="over"] .robot b, [data-state="over"] .robot span, .jump .robot b, .jump .robot span { animation: none; }
+[data-state="over"] .robot { transform: rotate(-12deg); filter: saturate(.55); }
+[data-state="over"] .robot i { height: 3px; }
+.jump { animation: jump 500ms ease-out; }
+.hud { position: absolute; z-index: 3; top: 16px; left: 16px; right: 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; color: #fff; }
+.stats { display: flex; gap: 22px; background: #192c43e8; padding: 10px 16px; border-radius: 10px; }
+.stats div { display: grid; gap: 1px; }
+.stats span { font-size: 11px; text-transform: uppercase; color: #b6d6e2; letter-spacing: .08em; }
+.stats strong { font-size: 24px; font-variant-numeric: tabular-nums; }
+.phase, button { border-radius: 8px; padding: 10px 13px; background: #192c43e8; color: #fff; font-size: 13px; font-weight: 600; }
+button { font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; border: 1px solid #b8e6e971; }
+button:focus-visible { outline: 3px solid #ffd47d; outline-offset: 2px; }
+.message { position: absolute; z-index: 2; top: 48%; left: 50%; transform: translate(-50%, -50%); text-align: center; background: #192c43ed; color: #fff; border-radius: 12px; padding: 24px 28px; width: min(90%, 420px); }
+.message h1 { font-size: clamp(23px, 4vw, 34px); margin-bottom: 8px; }
+.message p { color: #d3e7ef; line-height: 1.5; }
+[data-state="running"] .message { display: none; }
+[data-state="ready"] .cloud, [data-state="over"] .cloud { animation-play-state: paused; }
+@keyframes obstacle-animation { from { right: -80px; } to { right: 100%; } }
+@keyframes jump { 0%, 100% { bottom: 0; } 40%, 50%, 60% { bottom: 180px; } }
+@keyframes cloud-animation { from { right: -550px; } to { right: 100%; } }
+@keyframes stride { 50% { transform: translateY(-5px); } }
+@media (max-width: 480px) { .hud { top: 10px; left: 10px; right: 10px; gap: 6px; } .stats { gap: 12px; padding: 7px 10px; } .stats strong { font-size: 20px; } .phase, button { font-size: 11px; padding: 8px; } }
+@media (prefers-reduced-motion: reduce) { .sky-layer, .stars, .sun, .moon { transition-duration: .2s; } }
