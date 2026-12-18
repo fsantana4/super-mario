@@ -38,20 +38,41 @@ const audio = (() => {
     const bass = [48, 50, 43, 45, 48, 53, 52, 55];
     const stepDuration = 0.19;
     let context, master, enabled = true, nextNote = 0, step = 0;
+    let pendingEffect = null;
     const voices = new Set();
 
+    function syncButton() {
+        const active = enabled && context?.state === 'running';
+        soundButton.textContent = !enabled ? 'Som desligado' : active ? 'Som ligado' : 'Ativar som';
+        soundButton.setAttribute('aria-pressed', String(active));
+    }
     function activate() {
         if (!enabled) return;
         const AudioContext = window.AudioContext || window.webkitAudioContext;
         if (!AudioContext) return;
         try {
-            if (!context) {
+            if (!context || context.state === 'closed') {
                 context = new AudioContext();
                 master = context.createGain();
-                master.gain.value = 0.2;
+                master.gain.value = 0.45;
                 master.connect(context.destination);
+                context.onstatechange = syncButton;
+                // A silent one-frame buffer primes older WebKit audio engines within the gesture.
+                try {
+                    const primer = context.createBufferSource();
+                    primer.buffer = context.createBuffer(1, 1, 22050);
+                    primer.connect(master);
+                    primer.onended = () => primer.disconnect();
+                    primer.start(0);
+                } catch { /* Resume remains available even without the primer. */ }
             }
-            if (context.state === 'suspended') context.resume().catch(() => {});
+            // Safari can also report 'interrupted'. Retry on each real gesture.
+            if (context.state !== 'running') {
+                context.resume().then(() => { flushEffect(); syncButton(); }).catch(syncButton);
+            } else {
+                flushEffect();
+                syncButton();
+            }
         } catch { /* O jogo permanece funcional sem áudio. */ }
     }
     function note(pitch, when, duration, gain, type = 'square', group = 'effect') {
@@ -76,6 +97,7 @@ const audio = (() => {
         oscillator.stop(when + duration + 0.01);
     }
     function stop(group) {
+        if (!group || group === 'effect') pendingEffect = null;
         for (const voice of voices) {
             if (!group || voice.group === group) {
                 try { voice.oscillator.stop(); } catch {}
@@ -85,6 +107,7 @@ const audio = (() => {
     }
     function tick() {
         if (!enabled || !context || context.state !== 'running') return;
+        flushEffect();
         const now = context.currentTime;
         if (!nextNote || nextNote < now - 0.15) nextNote = now + 0.02;
         while (nextNote < now + 0.11) {
@@ -94,8 +117,18 @@ const audio = (() => {
             nextNote += stepDuration;
         }
     }
+    function flushEffect() {
+        if (!enabled || !context || context.state !== 'running' || !pendingEffect) return;
+        const { name, time } = pendingEffect;
+        pendingEffect = null;
+        if (performance.now() - time < 500) effect(name);
+    }
     function effect(name) {
-        if (!enabled || !context || context.state !== 'running') return;
+        if (!enabled) return;
+        if (!context || context.state !== 'running') {
+            pendingEffect = { name, time: performance.now() };
+            return;
+        }
         const patterns = { jump: [62, 69, 77], score: [76, 81, 84], over: [67, 63, 57, 48] };
         const notes = patterns[name];
         if (!notes) return;
@@ -103,9 +136,11 @@ const audio = (() => {
         notes.forEach((pitch, i) => note(pitch, context.currentTime + 0.01 + i * gap, gap + 0.04, 0.28, 'square'));
     }
     function toggle() {
+        // A first explicit tap should unlock the audio, not mute it.
+        if (enabled && context?.state !== 'running') { activate(); return; }
         enabled = !enabled;
         if (enabled) activate(); else stop();
-        return enabled;
+        syncButton();
     }
     return { activate, tick, effect, stop, toggle };
 })();
@@ -182,7 +217,8 @@ function update() {
     const playerPosition = parseFloat(window.getComputedStyle(player).bottom);
 
     // Mesma área de colisão, altura e duração de salto do código original.
-    if (obstaclePosition <= 120 && obstaclePosition > 0 && playerPosition < 80) {
+    const scale = obstacle.offsetWidth / 80 || 1;
+    if (obstaclePosition <= 120 * scale && obstaclePosition > 0 && playerPosition < 80 * scale) {
         endGame(obstaclePosition, playerPosition);
         return;
     }
@@ -233,7 +269,8 @@ function interact(event) {
             event.target.closest('button')) return;
         if ([' ', 'ArrowUp', 'ArrowDown'].includes(event.key)) event.preventDefault();
     } else if (event.target.closest('button') || (event.button !== undefined && event.button !== 0)) return;
-    audio.activate();
+    // Touch activation is completed on pointerup/click, not pointerdown.
+    if (event.type === 'keydown' || !event.pointerType || event.pointerType === 'mouse') audio.activate();
     if (!running) {
         resetGame();
         return;
@@ -243,9 +280,14 @@ function interact(event) {
 
 document.addEventListener('keydown', interact);
 board.addEventListener('pointerdown', interact);
+// Unlock only the audio here: gameplay remains on pointerdown.
+function unlockAudio(event) {
+    if (!event.target.closest('button') && (event.button === undefined || event.button === 0)) audio.activate();
+}
+board.addEventListener('pointerup', unlockAudio);
+board.addEventListener('touchend', unlockAudio, { passive: true });
+board.addEventListener('click', unlockAudio);
 soundButton.addEventListener('click', () => {
-    const enabled = audio.toggle();
-    soundButton.textContent = enabled ? 'Som ligado' : 'Som desligado';
-    soundButton.setAttribute('aria-pressed', String(enabled));
+    audio.toggle();
     soundButton.blur();
 });

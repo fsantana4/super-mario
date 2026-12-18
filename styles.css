@@ -4,6 +4,7 @@
 body { font-family: 'Pixelify Sans', ui-monospace, 'Courier New', monospace; background: #fff; }
 
 .game-board {
+    --actor-size: 80px;
     --grass: #439a43;
     --leaf: #6caf67;
     --leaf-light: #a9d591;
@@ -98,7 +99,7 @@ body { font-family: 'Pixelify Sans', ui-monospace, 'Courier New', monospace; bac
 /* Custom industrial green tube: stepped bevels, seams and square fasteners.
    The 80 x 80px bounding box remains unchanged. */
 .obstacle {
-    position: absolute; bottom: 0; right: -80px; width: 80px; height: 80px;
+    position: absolute; bottom: 0; right: calc(0px - var(--actor-size)); width: var(--actor-size); height: var(--actor-size);
     background: #193b32;
     clip-path: polygon(7.5% 0,92.5% 0,92.5% 7.5%,100% 7.5%,100% 92.5%,92.5% 92.5%,92.5% 100%,7.5% 100%,7.5% 92.5%,0 92.5%,0 7.5%,7.5% 7.5%);
 }
@@ -111,9 +112,9 @@ body { font-family: 'Pixelify Sans', ui-monospace, 'Courier New', monospace; bac
     background: #d2edaa; box-shadow: 53px 0 #d2edaa, 0 27px #b5d998, 53px 27px #b5d998, 0 54px #b5d998, 53px 54px #b5d998;
 }
 [data-state="running"] .obstacle { animation: obstacle-animation 1.5s infinite linear; }
-.player { position: absolute; bottom: 0; left: 0; width: 150px; height: 90px; }
-.player img { position: absolute; bottom: 0; left: 0; width: 150px; display: block; image-rendering: pixelated; }
-.player .player-game-over { display: none; width: 75px; left: 50px; }
+.player { position: absolute; bottom: 0; left: 0; width: calc(var(--actor-size) * 1.875); height: calc(var(--actor-size) * 1.125); }
+.player img { position: absolute; bottom: 0; left: 0; width: 100%; display: block; image-rendering: pixelated; }
+.player .player-game-over { display: none; width: 50%; left: 33.333%; }
 [data-state="over"] .player-running { display: none; }
 [data-state="over"] .player .player-game-over { display: block; }
 .jump { animation: jump 500ms ease-out; }
@@ -145,8 +146,8 @@ button:focus-visible { outline: 3px solid #ffda73; outline-offset: 4px; }
 .message p { color: #fffdf0; font-size: clamp(17px, 2.5vw, 21px); line-height: 1.35; }
 [data-state="running"] .message { display: none; }
 [data-state="ready"] .cloud, [data-state="over"] .cloud { animation-play-state: paused; }
-@keyframes obstacle-animation { from { right: -80px; } to { right: 100%; } }
-@keyframes jump { 0%, 100% { bottom: 0; } 40%, 50%, 60% { bottom: 180px; } }
+@keyframes obstacle-animation { from { right: calc(0px - var(--actor-size)); } to { right: 100%; } }
+@keyframes jump { 0%, 100% { bottom: 0; } 40%, 50%, 60% { bottom: calc(var(--actor-size) * 2.25); } }
 @keyframes cloud-animation { from { right: -550px; } to { right: 100%; } }
 @media (max-width: 480px) {
     .hud { top: 12px; left: 12px; right: 12px; gap: 8px; }
@@ -160,4 +161,45 @@ button:focus-visible { outline: 3px solid #ffda73; outline-offset: 4px; }
 @media (max-width: 350px) { .stats { gap: 8px; } .hud { left: 9px; right: 9px; } button { padding-inline: 6px; } }
 @media (prefers-reduced-motion: reduce) {
     .game-board, .sky-layer, .stars, .sun, .moon, .cloud span, .cloud span::before, .cloud span::after, .vegetation::before, .vegetation::after { transition-duration: .2s; }
+}
+
+/* Mobile: fit the visible browser viewport (including landscape), with no page scrolling. */
+@media (max-width: 900px), (max-height: 550px) {
+    html, body { width: 100%; height: 100%; overflow: hidden; overscroll-behavior: none; }
+    .game-board {
+        --actor-size: clamp(34px, min(12vw, 15vh), 64px);
+        height: 100vh; height: 100svh; height: 100dvh;
+        touch-action: none;
+        border-bottom-width: 10px;
+    }
+    .hud { top: max(8px, env(safe-area-inset-top)); left: max(10px, env(safe-area-inset-left)); right: max(10px, env(safe-area-inset-right)); gap: 8px; }
+    .stats { gap: clamp(8px, 3vw, 20px); }
+    .stats span { font-size: 13px; }
+    .stats strong { font-size: 26px; }
+    #sound { font-size: 14px; padding: 6px 9px; min-height: 44px; border-width: 2px; }
+    .message { top: 48%; padding: 16px 12px; max-width: 460px; }
+    .message h1 { font-size: clamp(25px, 5vw, 39px); margin-bottom: 6px; }
+    .message p { font-size: clamp(15px, 3vw, 19px); }
+    .cloud { transform: scale(.65); transform-origin: top left; }
+    .sun, .moon { width: 50px; height: 50px; }
+    .vegetation { height: 36px; }
+    .obstacle::before { inset: 3px; background: linear-gradient(to bottom,#a4d970 0 9%,#5b9b50 9% 15%,transparent 15% 32%,#205844 32% 40%,#8bc662 40% 46%,transparent 46% 70%,#205844 70% 78%,#8bc662 78% 84%,transparent 84%), linear-gradient(to right,#487e49 0 9%,#92ca6a 9% 17%,#63a15a 17% 66%,#376f49 66% 86%,#28563e 86%); }
+    .obstacle::after { inset: 0; width: auto; height: auto; background: radial-gradient(circle at 18% 14%, #d2edaa 0 3%, transparent 3.5%),radial-gradient(circle at 82% 14%, #d2edaa 0 3%, transparent 3.5%),radial-gradient(circle at 18% 48%, #b5d998 0 3%, transparent 3.5%),radial-gradient(circle at 82% 48%, #b5d998 0 3%, transparent 3.5%),radial-gradient(circle at 18% 82%, #b5d998 0 3%, transparent 3.5%),radial-gradient(circle at 82% 82%, #b5d998 0 3%, transparent 3.5%); box-shadow: none; }
+}
+@media (orientation: landscape) and (max-height: 450px) {
+    .hud { top: 6px; }
+    .stats strong { font-size: 23px; }
+    .stats span { font-size: 12px; }
+    .message { top: 47%; padding: 10px 12px; }
+    .message h1 { font-size: 27px; margin-bottom: 4px; }
+    .message p { font-size: 15px; }
+    .cloud { transform: scale(.42); }
+    .sun, .moon { width: 38px; height: 38px; }
+    .vegetation { height: 25px; }
+}
+
+@supports (height: 100dvh) {
+    @media (max-width: 900px), (max-height: 550px) {
+        .game-board { --actor-size: clamp(34px, min(12vw, 15dvh), 64px); }
+    }
 }

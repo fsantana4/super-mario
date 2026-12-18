@@ -3,9 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="styles.css?v=mobile-20261218">
     <title>Mario Jump</title>
-    <script src="script.js" defer></script>
+    <script src="script.js?v=mobile-20261218" defer></script>
 </head>
 <body>
     <main class="game-board" data-state="ready" data-phase="day">
@@ -22,7 +22,7 @@
         <header class="hud">
             <div class="stats"><div><span>Pontos</span><strong id="score">0</strong></div><div><span>Recorde</span><strong id="best">0</strong></div></div>
             <span class="phase" id="phase" hidden>Dia</span>
-            <button id="sound" type="button" aria-pressed="true">Som ligado</button>
+            <button id="sound" type="button" aria-pressed="false">Ativar som</button>
         </header>
         <div class="obstacle" aria-hidden="true"></div>
         <div class="player" aria-hidden="true"><img class="player-running" src="images/mario.gif" alt=""><img class="player-game-over" src="images/game-over.png" alt=""></div>
