@@ -40,15 +40,10 @@ body { font-family: system-ui, sans-serif; background: #17253c; }
 .obstacle::after { content: ""; position: absolute; inset: 0; background: #9aa7eb; clip-path: polygon(12% 51%, 32% 22%, 40% 100%, 22% 100%, 51% 46%, 72% 0, 79% 100%, 59% 100%); }
 [data-state="running"] .obstacle { animation: obstacle-animation 1.5s infinite linear; }
 .player { position: absolute; bottom: 0; left: 0; width: 150px; height: 90px; }
-.robot { position: absolute; left: 45px; bottom: 0; width: 62px; height: 72px; }
-.robot::before { content: ""; position: absolute; left: 9px; top: 28px; width: 44px; height: 30px; background: #ecb965; border: 5px solid #243b55; }
-.robot::after { content: ""; position: absolute; top: 0; left: 0; width: 58px; height: 37px; border: 5px solid #243b55; background: #70dfd6; box-shadow: 5px 5px 0 #243b55; }
-.robot i { position: absolute; z-index: 1; top: 13px; left: 13px; width: 7px; height: 10px; background: #183952; box-shadow: 25px 0 #183952; }
-.robot b, .robot span { position: absolute; bottom: 0; width: 22px; height: 15px; background: #243b55; animation: stride .26s steps(1) infinite; }
-.robot b { left: 5px; } .robot span { right: 5px; animation-delay: -.13s; }
-[data-state="ready"] .robot b, [data-state="ready"] .robot span, [data-state="over"] .robot b, [data-state="over"] .robot span, .jump .robot b, .jump .robot span { animation: none; }
-[data-state="over"] .robot { transform: rotate(-12deg); filter: saturate(.55); }
-[data-state="over"] .robot i { height: 3px; }
+.player img { position: absolute; bottom: 0; left: 0; width: 150px; display: block; }
+.player .player-game-over { display: none; width: 75px; left: 50px; }
+[data-state="over"] .player-running { display: none; }
+[data-state="over"] .player .player-game-over { display: block; }
 .jump { animation: jump 500ms ease-out; }
 .hud { position: absolute; z-index: 3; top: 16px; left: 16px; right: 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; color: #fff; }
 .stats { display: flex; gap: 22px; background: #192c43e8; padding: 10px 16px; border-radius: 10px; }
@@ -66,6 +61,5 @@ button:focus-visible { outline: 3px solid #ffd47d; outline-offset: 2px; }
 @keyframes obstacle-animation { from { right: -80px; } to { right: 100%; } }
 @keyframes jump { 0%, 100% { bottom: 0; } 40%, 50%, 60% { bottom: 180px; } }
 @keyframes cloud-animation { from { right: -550px; } to { right: 100%; } }
-@keyframes stride { 50% { transform: translateY(-5px); } }
 @media (max-width: 480px) { .hud { top: 10px; left: 10px; right: 10px; gap: 6px; } .stats { gap: 12px; padding: 7px 10px; } .stats strong { font-size: 20px; } .phase, button { font-size: 11px; padding: 8px; } }
 @media (prefers-reduced-motion: reduce) { .sky-layer, .stars, .sun, .moon { transition-duration: .2s; } }
