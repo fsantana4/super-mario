@@ -1,65 +1,163 @@
+@import url('https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600;700&display=swap');
+
 * { margin: 0; padding: 0; box-sizing: border-box; }
-body { font-family: system-ui, sans-serif; background: #17253c; }
+body { font-family: 'Pixelify Sans', ui-monospace, 'Courier New', monospace; background: #fff; }
+
 .game-board {
-    width: 100%; height: 500px; border-bottom: 15px solid #30776a;
+    --grass: #439a43;
+    --leaf: #6caf67;
+    --leaf-light: #a9d591;
+    --leaf-dark: #468c50;
+    --cloud-light: #fffdf5;
+    --cloud-shadow: #b8dfec;
+    --cloud-edge: #76b1ca;
+    width: 100%; height: 500px; border-bottom: 15px solid var(--grass);
     margin: 0 auto; position: relative; overflow: hidden; isolation: isolate;
     background: #87ceeb; touch-action: manipulation; user-select: none;
+    transition: border-color 2.5s ease;
 }
-.sky, .sky-layer, .stars, .hills { position: absolute; inset: 0; pointer-events: none; }
-.sky { z-index: -1; background: linear-gradient(#70c7eb, #e0f6ff); }
+[data-phase="dusk"] {
+    --grass: #748849; --leaf: #899557; --leaf-light: #bac07c; --leaf-dark: #5b7045;
+    --cloud-light: #ffe2c8; --cloud-shadow: #dd9daf; --cloud-edge: #b17c9a;
+}
+[data-phase="night"] {
+    --grass: #284f4a; --leaf: #365d59; --leaf-light: #517b70; --leaf-dark: #29474e;
+    --cloud-light: #8092b4; --cloud-shadow: #55698c; --cloud-edge: #3b4c6c;
+}
+[data-phase="dawn"] {
+    --grass: #709a50; --leaf: #90b46d; --leaf-light: #d2d999; --leaf-dark: #648b62;
+    --cloud-light: #fff1dd; --cloud-shadow: #f1c5ba; --cloud-edge: #b996a9;
+}
+.sky, .sky-layer, .stars, .vegetation { position: absolute; inset: 0; pointer-events: none; }
+.sky { z-index: -1; background: linear-gradient(#87ceeb, #e0f6ff); }
 .sky-layer { opacity: 0; transition: opacity 2.5s ease; }
-.dusk { background: linear-gradient(#5d5193, #e58c91 57%, #ffe1a1); }
+.dusk { background: linear-gradient(#68568d, #e68e8c 57%, #ffe0a4); }
 .night { background: linear-gradient(#10152f, #353b68 65%, #647c91); }
-.dawn { background: linear-gradient(#6f85bd, #ffc6a8 65%, #ffeed4); }
+.dawn { background: linear-gradient(#7997c9, #ffc6a8 65%, #ffeed4); }
 [data-phase="dusk"] .dusk, [data-phase="night"] .night, [data-phase="dawn"] .dawn { opacity: 1; }
+
+/* Original pixel silhouettes, independent of the game hitboxes. */
 .sun, .moon {
-    position: absolute; width: 76px; height: 76px; border-radius: 50%;
-    top: 23%; right: 17%; transition: transform 2.5s, opacity 2.5s, background-color 2.5s;
+    position: absolute; width: 72px; height: 72px; top: 32%; right: 17%;
+    clip-path: polygon(25% 0,75% 0,75% 12.5%,87.5% 12.5%,87.5% 25%,100% 25%,100% 75%,87.5% 75%,87.5% 87.5%,75% 87.5%,75% 100%,25% 100%,25% 87.5%,12.5% 87.5%,12.5% 75%,0 75%,0 25%,12.5% 25%,12.5% 12.5%,25% 12.5%);
+    transition: opacity 2.5s ease, background-color 2.5s ease;
 }
-.sun { background: #fff1a0; box-shadow: 0 0 46px #fff2a9a3; }
-.moon { background: #d4efff; box-shadow: 0 0 35px #d4efff45; opacity: 0; transform: translateY(80px); }
-.moon::after { content: ""; position: absolute; width: 26px; height: 26px; border-radius: 50%; background: #afcce2; top: 16px; left: 10px; box-shadow: 27px 23px 0 -5px #afcce2; }
-[data-phase="dusk"] .sun { transform: translateY(105px); background: #ffb66d; }
-[data-phase="night"] .sun { opacity: 0; transform: translateY(180px); }
-[data-phase="night"] .moon { opacity: 1; transform: translateY(0); }
-[data-phase="dawn"] .sun { transform: translateY(80px); background: #ffe4a9; }
-.stars { opacity: 0; transition: opacity 2.5s; background-image: radial-gradient(circle at 10% 19%, #fff 1px, transparent 2px), radial-gradient(circle at 29% 31%, #fff 1.5px, transparent 2.5px), radial-gradient(circle at 47% 15%, #fff 1px, transparent 2px), radial-gradient(circle at 67% 37%, #fff 1px, transparent 2px), radial-gradient(circle at 88% 18%, #fff 1px, transparent 2px); background-size: 420px 220px; height: 65%; }
+.sun { background: #fff3b0; }
+.moon { background: #e1eeff; opacity: 0; }
+.moon::after { content: ''; position: absolute; top: 16px; left: 12px; width: 12px; height: 12px; background: #a6bddc; box-shadow: 28px 32px 0 2px #a6bddc, 36px 4px 0 -2px #a6bddc; }
+[data-phase="dusk"] .sun { background: #ffb66d; }
+[data-phase="night"] .sun { opacity: 0; }
+[data-phase="night"] .moon { opacity: 1; }
+[data-phase="dawn"] .sun { background: #ffe2a6; }
+.stars { opacity: 0; transition: opacity 2.5s ease; height: 65%; }
+.stars::before, .stars::after {
+    content: ''; position: absolute; width: 4px; height: 4px; left: 8%; top: 14%;
+    background: #f5f6de;
+    box-shadow: 90px 37px #e9eefe, 185px 8px #dce6fa, 250px 101px #e9eefe, 365px 61px #f5f6de, 448px 11px #dce6fa, 530px 101px #e9eefe, 610px 48px #dce6fa, 720px 19px #e9eefe, 830px 110px #f5f6de, 940px 32px #dce6fa, 1030px 77px #e9eefe, 1160px 9px #f5f6de, 1280px 52px #dce6fa, 1490px 15px #f5f6de;
+}
+.stars::after { left: 13%; top: 47%; transform: scale(.65); transform-origin: left top; }
 [data-phase="night"] .stars { opacity: .85; }
-.hills { top: auto; height: 32%; background: #4a9d87; opacity: .55; clip-path: polygon(0 82%, 12% 28%, 22% 67%, 38% 10%, 54% 72%, 67% 36%, 82% 78%, 95% 20%, 100% 50%, 100% 100%, 0 100%); }
-[data-phase="night"] .hills { background: #173a51; }
-.cloud { width: 550px; position: absolute; height: 110px; right: -550px; margin-top: 105px; animation: cloud-animation 20s infinite linear; opacity: .65; }
-.cloud span { position: absolute; display: block; background: #f8fbff; width: 125px; height: 25px; border-radius: 24px; top: 34px; left: 12%; }
-.cloud span::before { content: ""; position: absolute; bottom: 3px; left: 28px; border-radius: 50%; width: 47px; height: 47px; background: inherit; }
-.cloud span:nth-child(2) { left: 50%; top: 10px; width: 90px; transform: scale(.85); }
-.cloud span:nth-child(3) { left: 73%; top: 73px; transform: scale(.65); }
-[data-phase="night"] .cloud { opacity: .18; }
+
+/* Same 550px cloud group and 20s trajectory as the initial game. */
+.cloud {
+    position: absolute; width: 550px; height: 250px; right: -550px; margin-top: 10px;
+    animation: cloud-animation 20s infinite linear; animation-delay: -7s;
+}
+.cloud span {
+    --cloud-shape: polygon(0 58%,7% 58%,7% 43%,15% 43%,15% 31%,29% 31%,29% 13%,36% 13%,36% 0,56% 0,56% 12%,64% 12%,64% 25%,73% 25%,73% 39%,87% 39%,87% 51%,94% 51%,94% 65%,100% 65%,100% 86%,94% 86%,94% 100%,6% 100%,6% 88%,0 88%);
+    position: absolute; width: 226px; height: 100px; left: 0; top: 0;
+    background: var(--cloud-edge); clip-path: var(--cloud-shape);
+    transition: background-color 2.5s ease;
+}
+.cloud span::before, .cloud span::after {
+    content: ''; position: absolute; inset: 4px; clip-path: var(--cloud-shape);
+    background: var(--cloud-shadow); transition: background-color 2.5s ease;
+}
+.cloud span::after { inset: 4px 5px 15px; background: var(--cloud-light); }
+.cloud span:nth-child(2) { left: 245px; top: 54px; width: 305px; height: 98px; }
+.cloud span:nth-child(3) { left: 108px; top: 135px; width: 148px; height: 92px; }
+
+/* A low, sparse pixel-art hedge replaces geometric mountains.
+   It stays in the exact same location throughout all four phases. */
+.vegetation { top: auto; height: 52px; overflow: hidden; }
+.vegetation::before, .vegetation::after {
+    content: ''; position: absolute; bottom: 0; width: 100%; height: 100%;
+    background-repeat: repeat-x; background-size: 360px 52px;
+    transition: background-color 2.5s ease;
+}
+.vegetation::before {
+    background-color: var(--leaf-dark);
+    clip-path: polygon(0 100%,0 86%,2% 86%,2% 74%,4% 74%,4% 60%,6% 60%,6% 44%,9% 44%,9% 28%,12% 28%,12% 44%,14% 44%,14% 65%,17% 65%,17% 85%,21% 85%,21% 100%,36% 100%,36% 83%,38% 83%,38% 65%,41% 65%,41% 48%,44% 48%,44% 25%,47% 25%,47% 12%,50% 12%,50% 30%,53% 30%,53% 48%,55% 48%,55% 67%,58% 67%,58% 84%,60% 84%,60% 100%,75% 100%,75% 85%,78% 85%,78% 63%,81% 63%,81% 47%,84% 47%,84% 30%,88% 30%,88% 47%,91% 47%,91% 64%,94% 64%,94% 82%,97% 82%,97% 100%,100% 100%);
+}
+.vegetation::after {
+    background-color: var(--leaf);
+    clip-path: polygon(0 100%,4% 100%,4% 76%,7% 76%,7% 58%,10% 58%,10% 44%,12% 44%,12% 66%,15% 66%,15% 84%,18% 84%,18% 100%,40% 100%,40% 75%,43% 75%,43% 56%,46% 56%,46% 39%,49% 39%,49% 55%,52% 55%,52% 75%,55% 75%,55% 100%,79% 100%,79% 76%,82% 76%,82% 61%,85% 61%,85% 45%,88% 45%,88% 64%,91% 64%,91% 82%,94% 82%,94% 100%,100% 100%);
+    opacity: .88;
+}
+
+/* Custom industrial green tube: stepped bevels, seams and square fasteners.
+   The 80 x 80px bounding box remains unchanged. */
 .obstacle {
     position: absolute; bottom: 0; right: -80px; width: 80px; height: 80px;
-    background: #44527e; clip-path: polygon(0 100%, 12% 51%, 32% 22%, 51% 46%, 72% 0, 100% 100%);
+    background: #193b32;
+    clip-path: polygon(7.5% 0,92.5% 0,92.5% 7.5%,100% 7.5%,100% 92.5%,92.5% 92.5%,92.5% 100%,7.5% 100%,7.5% 92.5%,0 92.5%,0 7.5%,7.5% 7.5%);
 }
-.obstacle::after { content: ""; position: absolute; inset: 0; background: #9aa7eb; clip-path: polygon(12% 51%, 32% 22%, 40% 100%, 22% 100%, 51% 46%, 72% 0, 79% 100%, 59% 100%); }
+.obstacle::before {
+    content: ''; position: absolute; inset: 4px;
+    background: linear-gradient(to bottom,#a4d970 0 7px,#5b9b50 7px 11px,transparent 11px 26px,#205844 26px 30px,#8bc662 30px 34px,transparent 34px 53px,#205844 53px 57px,#8bc662 57px 61px,transparent 61px), linear-gradient(to right,#487e49 0 9%,#92ca6a 9% 17%,#63a15a 17% 66%,#376f49 66% 86%,#28563e 86%);
+}
+.obstacle::after {
+    content: ''; position: absolute; left: 11px; top: 8px; width: 5px; height: 5px;
+    background: #d2edaa; box-shadow: 53px 0 #d2edaa, 0 27px #b5d998, 53px 27px #b5d998, 0 54px #b5d998, 53px 54px #b5d998;
+}
 [data-state="running"] .obstacle { animation: obstacle-animation 1.5s infinite linear; }
 .player { position: absolute; bottom: 0; left: 0; width: 150px; height: 90px; }
-.player img { position: absolute; bottom: 0; left: 0; width: 150px; display: block; }
+.player img { position: absolute; bottom: 0; left: 0; width: 150px; display: block; image-rendering: pixelated; }
 .player .player-game-over { display: none; width: 75px; left: 50px; }
 [data-state="over"] .player-running { display: none; }
 [data-state="over"] .player .player-game-over { display: block; }
 .jump { animation: jump 500ms ease-out; }
-.hud { position: absolute; z-index: 3; top: 16px; left: 16px; right: 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; color: #fff; }
-.stats { display: flex; gap: 22px; background: #192c43e8; padding: 10px 16px; border-radius: 10px; }
-.stats div { display: grid; gap: 1px; }
-.stats span { font-size: 11px; text-transform: uppercase; color: #b6d6e2; letter-spacing: .08em; }
-.stats strong { font-size: 24px; font-variant-numeric: tabular-nums; }
-.phase, button { border-radius: 8px; padding: 10px 13px; background: #192c43e8; color: #fff; font-size: 13px; font-weight: 600; }
-button { font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; border: 1px solid #b8e6e971; }
-button:focus-visible { outline: 3px solid #ffd47d; outline-offset: 2px; }
-.message { position: absolute; z-index: 2; top: 48%; left: 50%; transform: translate(-50%, -50%); text-align: center; background: #192c43ed; color: #fff; border-radius: 12px; padding: 24px 28px; width: min(90%, 420px); }
-.message h1 { font-size: clamp(23px, 4vw, 34px); margin-bottom: 8px; }
-.message p { color: #d3e7ef; line-height: 1.5; }
+
+.hud {
+    position: absolute; z-index: 3; top: 16px; left: 20px; right: 20px;
+    display: flex; align-items: flex-start; justify-content: space-between; gap: 12px;
+    color: #fffdf0; font-weight: 700; text-shadow: 2px 2px #234055,-1px -1px #234055,1px -1px #234055,-1px 1px #234055;
+}
+.stats { display: flex; gap: 28px; }
+.stats div { display: grid; gap: 0; }
+.stats span { font-size: 16px; text-transform: uppercase; letter-spacing: .04em; }
+.stats strong { font-size: 34px; font-variant-numeric: tabular-nums; line-height: 1.05; }
+[hidden] { display: none !important; }
+button {
+    font: inherit; font-size: 17px; cursor: pointer; padding: 9px 12px;
+    background: #26495a; color: #fffdf0; border: 3px solid #fffdf0;
+    box-shadow: 3px 3px #234055; border-radius: 0; white-space: nowrap;
+}
+button[aria-pressed="false"] { background: #4d5965; }
+button:focus-visible { outline: 3px solid #ffda73; outline-offset: 4px; }
+.message {
+    position: absolute; z-index: 2; top: 48%; left: 50%; transform: translate(-50%, -50%);
+    text-align: center; background: #213f53ed; color: #fffdf0;
+    border: 4px solid #fffdf0; box-shadow: 6px 6px #25465d; padding: 22px 22px 20px;
+    width: min(90%, 460px);
+}
+.message h1 { font-size: clamp(28px, 4.8vw, 47px); line-height: 1.05; margin-bottom: 12px; color: #ffde78; text-shadow: 3px 3px #142b3e; }
+.message p { color: #fffdf0; font-size: clamp(17px, 2.5vw, 21px); line-height: 1.35; }
 [data-state="running"] .message { display: none; }
 [data-state="ready"] .cloud, [data-state="over"] .cloud { animation-play-state: paused; }
 @keyframes obstacle-animation { from { right: -80px; } to { right: 100%; } }
 @keyframes jump { 0%, 100% { bottom: 0; } 40%, 50%, 60% { bottom: 180px; } }
 @keyframes cloud-animation { from { right: -550px; } to { right: 100%; } }
-@media (max-width: 480px) { .hud { top: 10px; left: 10px; right: 10px; gap: 6px; } .stats { gap: 12px; padding: 7px 10px; } .stats strong { font-size: 20px; } .phase, button { font-size: 11px; padding: 8px; } }
-@media (prefers-reduced-motion: reduce) { .sky-layer, .stars, .sun, .moon { transition-duration: .2s; } }
+@media (max-width: 480px) {
+    .hud { top: 12px; left: 12px; right: 12px; gap: 8px; }
+    .stats { gap: 14px; }
+    .stats span { font-size: 13px; }
+    .stats strong { font-size: 27px; }
+    button { font-size: 13px; padding: 8px; border-width: 2px; min-height: 44px; }
+    .message { padding: 20px 14px; }
+    .sun, .moon { right: 10%; }
+}
+@media (max-width: 350px) { .stats { gap: 8px; } .hud { left: 9px; right: 9px; } button { padding-inline: 6px; } }
+@media (prefers-reduced-motion: reduce) {
+    .game-board, .sky-layer, .stars, .sun, .moon, .cloud span, .cloud span::before, .cloud span::after, .vegetation::before, .vegetation::after { transition-duration: .2s; }
+}
